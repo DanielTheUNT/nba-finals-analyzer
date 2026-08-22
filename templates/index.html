@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NBA Finals Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <span class="logo">NBA Finals Analyzer</span>
+      <span class="season">2025–26 Season</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="intro">
+      Champion probabilities are modeled from each team's regular-season profile —
+      winning percentage, net rating, and scoring balance. Projected scorers use
+      season points-per-game averages. Data reflects the 2025–26 regular season.
+    </p>
+
+    <section>
+      <h2>Championship Probability</h2>
+      <table class="prob-table">
+        <thead>
+          <tr><th>Team</th><th>Record</th><th>Net</th><th class="num">Title Odds</th></tr>
+        </thead>
+        <tbody>
+          {% for t in probs %}
+          <tr>
+            <td class="team-cell">{{ t.team }}</td>
+            <td>{{ t.w }}–{{ t.l }}</td>
+            <td>{{ "%+.1f"|format(t.net_rating) }}</td>
+            <td class="num">
+              <div class="bar-wrap">
+                <div class="bar" style="width: {{ (t.prob / max_prob * 100)|round(1) }}%"></div>
+                <span class="bar-label">{{ (t.prob * 100)|round(1) }}%</span>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Projected Leading Scorer by Team</h2>
+      <table class="scorer-table">
+        <thead>
+          <tr><th>Team</th><th>Projected Leader</th><th class="num">PPG</th><th>Next</th><th class="num">Margin</th></tr>
+        </thead>
+        <tbody>
+          {% for s in scorers %}
+          <tr>
+            <td>{{ s.team }}</td>
+            <td class="leader-cell">{{ s.leader }}</td>
+            <td class="num">{{ "%.1f"|format(s.ppg) }}</td>
+            <td class="muted">{{ s.runner_up }}</td>
+            <td class="num muted">+{{ "%.1f"|format(s.margin) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="method">
+      <h2>Methodology</h2>
+      <p>
+        The championship model scores each team as
+        <code>0.45 &middot; win% + 0.40 &middot; net_rating + 0.15 &middot; scoring_balance</code>,
+        then normalizes across the league with a softmax. Leading-scorer projections
+        rank each roster by season PPG, reporting the margin over the second option as
+        a confidence signal. This is a heuristic model for exploration, not betting advice.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>NBA Finals Analyzer &middot; Flask &middot; 2025–26 data</span>
+      <span>Built by Daniel Akisanmi</span>
+    </div>
+  </footer>
+</body>
+</html>

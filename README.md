@@ -1,55 +1,51 @@
 # NBA Finals Analyzer
 
-Predicts which NBA team is most likely to win the Finals and projects the
-leading scorer on every team.
+A Flask web application that models NBA championship probability and projects
+each team's leading scorer, built on 2025–26 regular-season data.
 
-- **Finals prediction** — a logistic regression **fit on every past NBA
-  season**: each team-season's profile (win%, net rating, star scoring
-  share) is a training row, labeled by whether that team won the title.
-  The fitted model scores the current season, and log-odds go through a
-  softmax to become league-wide probabilities.
-- **Scorer projection** — **current-season averages** per player,
-  adjusted for context: a traded-away teammate bumps remaining scorers'
-  usage (+4%), an arriving star compresses existing scorers' shots
-  (−5%). Top adjusted PPG per team is the projected leader, with the
-  margin to the runner-up as a confidence signal.
+## Live demo
 
-## Data
+A static render of this app is hosted on GitHub Pages:
+**https://DanielTheUNT.github.io/nba-finals-analyzer-web/**
 
-| Mode | Current season | Historical training |
-|---|---|---|
-| Live (`nba_api` + internet) | Real season averages | All seasons since 1996-97 |
-| Offline fallback | Bundled sample CSV (fictional players) | Bundled synthetic demo seasons |
+(GitHub Pages serves static files only, so the live link is the Flask app's
+rendered output. Run the steps below to use the live Flask server locally.)
 
-Champions are mapped in `data/champions.csv` (real, editable). The
-offline demo history is **synthetic and clearly labeled** — it exists so
-the pipeline always runs; numbers it produces are illustrative only.
-Trades live in `data/trades.csv` and are applied at runtime.
+## Features
+
+- **Championship probability** — each team is scored on winning percentage,
+  net rating, and scoring balance, then normalized across the league with a
+  softmax.
+- **Projected leading scorer** — ranks each roster by season points per game,
+  with the margin over the second option as a confidence signal.
+- Clean, server-rendered tables via Jinja2 templates.
 
 ## Run it
 
 ```
 pip install -r requirements.txt
-python main.py
+python app.py
 ```
 
-If scikit-learn is missing, the app falls back to a transparent weighted
-heuristic (35% win%, 30% net rating, 20% star power, 15% form).
+Then open http://127.0.0.1:5000
 
-## Structure
+## Project structure
 
 ```
-analyzer/data.py      # current-season loaders (nba_api or CSV fallback)
-analyzer/history.py   # all-seasons fetch, logistic regression fit, scoring
-analyzer/metrics.py   # heuristic fallback + trade adjustments
-main.py               # prints the full report
-data/                 # champions map, trades, sample/demo data
+app.py               # Flask app + model (probability, scorer projection)
+templates/index.html # Jinja2 template
+static/style.css     # styling
+data/teams.csv       # 2025-26 team records + net ratings
+data/players.csv     # 2025-26 player scoring averages
 ```
 
-## Honest limitations
+## Data
 
-Injuries aren't modeled, playoff matchups aren't simulated, and the
-historical star-share feature uses a league-average constant in live
-fetch mode (per-team breakdown is a listed next step). Champion labels
-currently cover 2014-15 onward — extend `data/champions.csv` for deeper
-history.
+Team records, net ratings, and player scoring averages reflect the 2025–26
+NBA regular season. To update, edit the CSVs in `data/` — the app recomputes
+on the next request.
+
+## Note
+
+This is a heuristic model for exploration and learning, not betting advice.
+Injuries and playoff matchups are not modeled.

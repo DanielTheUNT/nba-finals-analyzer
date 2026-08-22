@@ -1,4 +1,1 @@
-pandas>=2.0
-numpy>=1.24
-scikit-learn>=1.3
-nba_api>=1.4  # optional: live data; app falls back to bundled CSVs without it
+Flask>=3.0
