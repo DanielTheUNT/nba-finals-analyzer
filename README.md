@@ -1,51 +1,52 @@
-# NBA Finals Analyzer
+[NBA-SOURCE-README.md](https://github.com/user-attachments/files/31342078/NBA-SOURCE-README.md)
+# NBA Prop Analyzer
 
-A Flask web application that models NBA championship probability and projects
-each team's leading scorer, built on 2025–26 regular-season data.
+An interactive prop research tool for the 2025–26 NBA season. Search any player
+across all 30 teams, set a stat line, and get hit rates, home/away splits, edge
+detection against the book line, and a full game log.
 
-## Live demo
+**Live site:** https://DanielTheUNT.github.io/nba-finals-analyzer-web/
 
-A static render of this app is hosted on GitHub Pages:
-**https://DanielTheUNT.github.io/nba-finals-analyzer-web/**
+## What it does
 
-(GitHub Pages serves static files only, so the live link is the Flask app's
-rendered output. Run the steps below to use the live Flask server locally.)
+- **Player search** — type-ahead search across every NBA roster. Search by name
+  or by team code (e.g. `LAL`, `POR`) to pull up a full roster.
+- **Hit rates** — percentage of games clearing the line across Last 5, Last 10,
+  full season, and home/away splits, each with sample size and average.
+- **Edge detection** — compares the player's season average to the posted line
+  and flags an OVER edge, UNDER edge, or no edge.
+- **Verdict** — a PASS / LEAN OVER / LEAN UNDER call based on whether season and
+  recent-form hit rates agree.
+- **Game log** — 30 games with opponent, venue, minutes, the stat value, and a
+  HIT / MISS result per game.
+- **Opponent filter** — narrow every split to games against one team.
+- Distribution summary (high / median / low) and a team injury panel.
 
-## Features
+## Data
 
-- **Championship probability** — each team is scored on winning percentage,
-  net rating, and scoring balance, then normalized across the league with a
-  softmax.
-- **Projected leading scorer** — ranks each roster by season points per game,
-  with the margin over the second option as a confidence signal.
-- Clean, server-rendered tables via Jinja2 templates.
+Player names, teams, and season scoring averages reflect the 2025–26 NBA season.
+**Game-by-game logs are simulated** — generated from each player's real season
+averages using a seeded normal distribution with a small home-court adjustment,
+so a given player's log stays consistent across page loads.
 
-## Run it
+This means the splits and hit rates are statistically plausible but are not real
+box scores. The distinction is stated on the page itself. To use real game logs,
+swap the `gameLog()` function for a call to a stats API such as
+[`nba_api`](https://github.com/swar/nba_api).
 
-```
-pip install -r requirements.txt
-python app.py
-```
+## Tech
 
-Then open http://127.0.0.1:5000
+Single-file vanilla JavaScript — no build step, no dependencies, no backend.
+Runs entirely client-side, which is what lets it host as a static site on
+GitHub Pages.
 
 ## Project structure
 
 ```
-app.py               # Flask app + model (probability, scorer projection)
-templates/index.html # Jinja2 template
-static/style.css     # styling
-data/teams.csv       # 2025-26 team records + net ratings
-data/players.csv     # 2025-26 player scoring averages
+index.html    # entire app: UI, player database, analysis engine, styling
 ```
-
-## Data
-
-Team records, net ratings, and player scoring averages reflect the 2025–26
-NBA regular season. To update, edit the CSVs in `data/` — the app recomputes
-on the next request.
 
 ## Note
 
-This is a heuristic model for exploration and learning, not betting advice.
-Injuries and playoff matchups are not modeled.
+Built as a portfolio project for exploring sports data and statistical
+presentation. **Not betting advice.**
